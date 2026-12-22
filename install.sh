@@ -1,6 +1,6 @@
 #!/bin/sh
 # Fresh Ubuntu 24.04/26.04 amd64 VPS with systemd, public IPv4 and /dev/net/tun.
-# curl -fsSL https://raw.githubusercontent.com/OWNER/REPO/main/install.sh | sudo sh -s -- --agree-tos
+# curl -fsSL https://raw.githubusercontent.com/Xarakiri/vpn-stack/main/install.sh | sudo sh -s -- --agree-tos
 # --agree-tos accepts Let's Encrypt's subscriber agreement for IP certificates.
 # Open TCP 80,443 and UDP 443,8443,51821 at your cloud firewall.
 # No private keys are uploaded. Client links are saved under /root/vpn-links.

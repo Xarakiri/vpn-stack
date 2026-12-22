@@ -20,12 +20,12 @@ Set up TrustTunnel, Hysteria 2 and AmneziaWG on one fresh Ubuntu VPS. A single s
 
 ## Install
 
-Replace `OWNER` with the GitHub account or organization hosting this repository. Change `vpn-stack` if you renamed the repository. The command runs remote code as root. Review [install.sh](install.sh) first. For repeatable installs, replace `main` with a reviewed commit SHA.
+The command runs remote code as root. Review [install.sh](install.sh) first. For repeatable installs, replace `main` with a reviewed commit SHA.
 
 The `--agree-tos` flag accepts the [Let's Encrypt subscriber agreement](https://letsencrypt.org/repository/). Certbot registers without an email address.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/OWNER/vpn-stack/main/install.sh | sudo sh -s -- --agree-tos
+curl -fsSL https://raw.githubusercontent.com/Xarakiri/vpn-stack/main/install.sh | sudo sh -s -- --agree-tos
 ```
 
 From a local checkout, run `sudo sh install.sh --agree-tos`.
