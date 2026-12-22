@@ -46,6 +46,37 @@ For file import, AmneziaWG can use `/root/vpn-links/iphone.conf`. The script pro
 
 **Keep these files and links private.** They contain passwords or private keys. Never include them in Git commits, screenshots or issues.
 
+## Optional split tunneling for Russian sites
+
+Use these client settings to open `.ru`, `.рф` (`xn--p1ai`), `.su`, `vk.com`, `yandex.com` and `yastatic.net` directly, including their subdomains. Other destinations use the VPN by default. Direct connections expose your normal IP to those sites. These rules match domain names, so they can miss apps that connect by IP or use other domains.
+
+### Hysteria 2 in Happ
+
+1. Import the private `hysteria2://` link from the [Connect](#connect) table.
+2. Copy the entire line below and import it from the clipboard in Happ. This public [routing profile](https://www.happ.su/main/dev-docs/routing) contains only rules. Importing it replaces any profile with the same name.
+3. In **Routing**, select **VPN Stack RU Direct**, enable routing and reconnect. To undo, restore your previous profile or disable routing.
+
+```text
+happ://routing/add/eyJOYW1lIjoiVlBOIFN0YWNrIFJVIERpcmVjdCIsIkdsb2JhbFByb3h5IjoidHJ1ZSIsIlJvdXRlT3JkZXIiOiJibG9jay1wcm94eS1kaXJlY3QiLCJEaXJlY3RTaXRlcyI6WyJkb21haW46cnUiLCJkb21haW46eG4tLXAxYWkiLCJkb21haW46c3UiLCJkb21haW46dmsuY29tIiwiZG9tYWluOnlhbmRleC5jb20iLCJkb21haW46eWFzdGF0aWMubmV0Il0sIkRpcmVjdElwIjpbXSwiUHJveHlTaXRlcyI6W10sIlByb3h5SXAiOltdLCJCbG9ja1NpdGVzIjpbXSwiQmxvY2tJcCI6W119
+```
+
+### TrustTunnel
+
+In [TrustTunnel](https://github.com/TrustTunnel/TrustTunnelFlutterClient#routing-profiles), open **Routing**, create a profile in **VPN** mode and paste these lines into **Bypass**.
+
+```text
+ru
+xn--p1ai
+su
+vk.com
+yandex.com
+yastatic.net
+```
+
+Save the profile, assign it to your imported server in **Servers** and reconnect. To undo, restore the previous routing profile.
+
+**Check the result** — Open `ya.ru` and `example.com` in a browser. In TrustTunnel, open **Settings → Connection log** and look for **Bypass** and **Tunnel**, respectively. In Happ, check for **direct** and **proxy** in the routing logs if available.
+
 ## Check the server
 
 ```sh
