@@ -1,13 +1,13 @@
 # VPN Stack
 
-Set up TrustTunnel, Hysteria 2 and AmneziaWG on one fresh Ubuntu VPS. A single shell script generates private client profiles, registers systemd services and configures certificate renewal for Hysteria 2. You don't need a domain.
+Set up TrustTunnel, Hysteria 2, AmneziaWG and VK TURN (SRTP) on one fresh Ubuntu VPS. A single shell script generates private client profiles, registers systemd services and configures certificate renewal for Hysteria 2. You don't need a domain.
 
 **Test status** — Shell syntax and disposable profile generation have been checked. A complete installation on a fresh VPS still needs testing.
 
 ## Before you start
 
 - Use Ubuntu 24.04 or 26.04 on x86-64 with systemd, cgroup v2 memory controls, Python 3, curl and `/dev/net/tun`.
-- Use a directly assigned public IPv4 address. The script selects the default outbound interface and reserves `10.78.62.0/24` for AmneziaWG.
+- Use a directly assigned public IPv4 address. The script selects the default outbound interface and reserves `10.78.62.0/24` for AmneziaWG and `10.77.61.0/24` for VK TURN.
 - Allow at least 500 MB of **available** RAM and 2.5 GB free on the filesystem containing `/var`. The AmneziaWG build uses one worker with a 320 MiB memory limit. Package installation and running services are outside that limit.
 - Use a fresh host without active UFW or conflicting services. Keep SSH access open. Allow the following inbound ports in the provider firewall and any host firewall.
 
@@ -17,6 +17,7 @@ Set up TrustTunnel, Hysteria 2 and AmneziaWG on one fresh Ubuntu VPS. A single s
 | TrustTunnel | 443 | 443 |
 | Hysteria 2 | — | 8443 |
 | AmneziaWG | — | 51821 |
+| VK TURN (SRTP) | — | 56000 |
 
 ## Install
 
@@ -30,7 +31,7 @@ curl -fsSL https://raw.githubusercontent.com/Xarakiri/vpn-stack/main/install.sh 
 
 From a local checkout, run `sudo sh install.sh --agree-tos`.
 
-The script installs packages, downloads checksum-verified binaries and source archives, builds AmneziaWG, and writes services and configuration under `/opt/vpn-suite` and `/etc/systemd/system`. It enables IPv4 forwarding and adds iptables rules for the AmneziaWG interface. It does not configure the provider firewall.
+The script installs packages, downloads checksum-verified binaries and source archives, builds AmneziaWG, and writes services and configuration under `/opt/vpn-suite` and `/etc/systemd/system`. It enables IPv4 forwarding and adds iptables rules for both VPN interfaces. VK TURN uses a separate WireGuard backend in `/etc/wireguard/wgvk.conf`. Keep UDP 51820 closed externally. It does not configure the provider firewall.
 
 ## Connect
 
@@ -45,6 +46,16 @@ The script prints the links in an interactive terminal. To retrieve them later, 
 For file import, AmneziaWG can use `/root/vpn-links/iphone.conf`. The script provisions one peer. Use separate peer keys for simultaneous devices.
 
 **Keep these files and links private.** They contain passwords or private keys. Never include them in Git commits, screenshots or issues.
+
+### VK TURN over SRTP
+
+The installer uses [anton48 server build 478](https://github.com/anton48/vk-turn-proxy/releases/tag/srtp-build478) in SRTP mode only. It generates a dedicated WireGuard key pair for each side. Use the matching client profile from this installation.
+
+1. In the [VK TURN iOS client](https://github.com/anton48/vk-turn-proxy-ios/blob/main/docs/setup.md), select **SRTP** and enter a VK call link for the TURN relay.
+2. Set **Proxy server** to your VPS public IPv4 address and UDP port `56000`.
+3. Retrieve the private profile with `sudo cat /root/vpn-links/vkturn.conf` over SSH. In the app’s WireGuard settings, use `PrivateKey` from `[Interface]` and `PublicKey` from `[Peer]`. Leave the preshared key empty. Use address `10.77.61.2/32`, DNS `1.1.1.1`, MTU `1280` and the allowed IPs from the profile.
+4. Keep `127.0.0.1:9000` as the local WireGuard endpoint when using the profile. The app handles the connection to the VPS. A standalone WireGuard client cannot reach this local endpoint without the proxy.
+5. Connect and open a site. Run `sudo wg show wgvk` on the VPS and check for a recent handshake and increasing transfer counters. If SRTP connects but the handshake stays stale, check the two keys against the same client profile.
 
 ## Optional split tunneling for Russian sites
 
@@ -137,10 +148,11 @@ Save the profile, assign it to your imported server in **Servers** and reconnect
 ## Check the server
 
 ```sh
-sudo systemctl status vpn-trust vpn-hy vpn-awg --no-pager
+sudo systemctl status vpn-trust vpn-hy vpn-awg vk-turn-proxy wg-quick@wgvk --no-pager
+sudo wg show wgvk
 sudo /opt/vpn-suite/awg show awg0
 sudo systemctl list-timers vpn-renew.timer
-sudo journalctl -u vpn-trust -u vpn-hy -u vpn-awg -n 40 --no-pager
+sudo journalctl -u vpn-trust -u vpn-hy -u vpn-awg -u vk-turn-proxy -u wg-quick@wgvk -n 40 --no-pager
 ```
 
 TrustTunnel embeds a self-signed certificate in the client profile. Hysteria uses a short-lived Let's Encrypt IP certificate. Keep TCP 80 reachable for renewal. The timer checks every six hours and restarts Hysteria after renewal.
